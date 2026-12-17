@@ -1,0 +1,71 @@
+name: Day 3 demo pack
+
+on:
+  push:
+    paths: ["day-03-custom-agents/**", ".github/workflows/day3-demo-pack.yml"]
+  pull_request:
+    paths: ["day-03-custom-agents/**"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests and demos (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: day-03-custom-agents/demo-pack
+    env:
+      MODE: mock
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: day-03-custom-agents/demo-pack/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Unit tests (approval, RBAC, idempotency, checkpoints, config)
+        run: python -m pytest -q tests
+      - name: The 4 endpoints
+        run: python test_service.py
+      - name: Demos 0, 6 and 7
+        run: |
+          python demo0_chain_vs_agent.py
+          python demo6_reference_agent.py
+          python demo7_backend_walkthrough.py INV-1043
+      - name: Demo 8 in one go (bash)
+        if: runner.os != 'Windows'
+        run: ./run_demo8.sh | tee demo8.log && grep -q "Ticket EXC-0001 raised" demo8.log && grep -q "403 Forbidden" demo8.log
+      - name: Demo 8 in one go (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./run_demo8.ps1 | Tee-Object -FilePath demo8.log
+          if (-not (Select-String -Path demo8.log -Pattern "Ticket EXC-0001 raised" -Quiet)) { exit 1 }
+          if (-not (Select-String -Path demo8.log -Pattern "403 Forbidden" -Quiet)) { exit 1 }
+      - name: Mermaid export from the real graph
+        run: python export_mermaid.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: LangGraph.js parity
+        working-directory: day-03-custom-agents/demo-pack/node_bridge
+        run: |
+          npm install --no-audit --no-fund
+          npm run graph:js
+
+  zip:
+    name: Demo zip is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fail if the committed zip differs from the source
+        run: python day-03-custom-agents/build_demo_zip.py --check

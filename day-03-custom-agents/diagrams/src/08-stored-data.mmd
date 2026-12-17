@@ -1,0 +1,34 @@
+erDiagram
+    RUN ||--o{ CHECKPOINT : "saved after every node"
+    RUN ||--o{ AUDIT_ROW : "one per step"
+    RUN ||--o| APPROVAL : "at most one pending"
+    APPROVAL ||--o| TICKET : "approve creates"
+    RUN {
+        string thread_id PK
+        string invoice
+        string requested_by
+        string status
+    }
+    CHECKPOINT {
+        string thread_id FK
+        string next_node
+        json state
+    }
+    AUDIT_ROW {
+        string run_id FK
+        string at
+        string event
+        string user_id
+        string role
+    }
+    APPROVAL {
+        string action
+        string approver
+        string approver_role
+        bool approved
+    }
+    TICKET {
+        string id
+        string invoice_id
+        string severity
+    }

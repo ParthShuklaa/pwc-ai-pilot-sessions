@@ -1,0 +1,9 @@
+flowchart LR
+    U[Approve request] --> X{Express<br/>requireRole}
+    X -->|analyst| F1[403 at the edge]
+    X -->|manager| G{Agent approval node<br/>role in APPROVER_ROLES?}
+    G -->|no| F2[refused inside the graph]
+    G -->|yes| W[risky_tools runs the write]
+    F1 --> L[(audit row)]
+    F2 --> L
+    W --> L

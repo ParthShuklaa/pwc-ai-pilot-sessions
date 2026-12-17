@@ -1,0 +1,9 @@
+timeline
+    title One run of INV-1043
+    Analyst asks : POST /runs as asha (analyst)
+    Reads : get_invoice : search_contracts : compare_terms
+    Pause : create_exception_ticket waits at approval
+    Wrong role : ravi (analyst) approve gives 403
+    Manager : meera (manager) approves, role checked again
+    Write : ticket EXC-0001 raised
+    Done : answer streamed, 11 audit rows

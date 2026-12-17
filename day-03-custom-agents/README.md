@@ -1,5 +1,7 @@
 # Day 3 · Custom agents with LangGraph, approval and RBAC
 
+[![Day 3 demo pack](https://github.com/ParthShuklaa/pwc-ai-pilot-sessions/actions/workflows/day3-demo-pack.yml/badge.svg)](https://github.com/ParthShuklaa/pwc-ai-pilot-sessions/actions/workflows/day3-demo-pack.yml)
+
 **By the end of the day:** your agent uses your project's tools, pauses before the risky action, and only a manager can resume it. Every step is in the audit log, and you can walk through one run node by node.
 
 | File | What it is |
@@ -7,6 +9,8 @@
 | [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md) | **Start here.** What to do in your repo, step by step, in deck order |
 | [notebooks/](notebooks/) | 4 Colab notebooks, CPU runtime, no keys (links below) |
 | [Day3_Custom_Agents_Demo_Pack.zip](Day3_Custom_Agents_Demo_Pack.zip) | The classroom demos: Demos 0, 6, 7, 8, the 4-endpoint service, the Express route and LangGraph.js |
+| [diagrams/](diagrams/) | **13 reference diagrams**: architecture, agent graph, run sequence, run states, RBAC, kill and resume, schemas and more (Mermaid, PNG, SVG) |
+| [demo-pack/](demo-pack/) | The zip's source, with 14 tests and one-go Demo 8 scripts |
 | [glossary.md](glossary.md) | Terms you'll hear today |
 | [troubleshooting.md](troubleshooting.md) | Fixes for common lab problems |
 
@@ -32,7 +36,27 @@ python demo6_reference_agent.py                        # the reference agent's g
 python demo7_backend_walkthrough.py INV-1043           # state, tool-call JSON, checkpoints
 python demo8_approval_rbac.py start                    # then pending / decide / audit (see README inside)
 python test_service.py                                 # the 4 endpoints, including the 403
+./run_demo8.sh                                         # Demo 8 in one go (Windows: .\run_demo8.ps1)
+python -m pytest -q tests                              # 14 tests (pip install -r requirements-dev.txt)
 ```
+
+The zip is built from [demo-pack/](demo-pack/), [notebooks/](notebooks/) and [diagrams/](diagrams/) with `python build_demo_zip.py`.
+
+## The agent at a glance
+
+```mermaid
+flowchart TD
+    S([START]) --> A[agent<br/>model plans next step]
+    A -->|read tool asked| T[tools<br/>get_invoice, search_contracts, compare_terms]
+    T --> A
+    A -->|risky tool asked| P{{approval<br/>interrupt: run pauses}}
+    P -->|Manager approves| R[risky_tools<br/>create_exception_ticket]
+    P -->|rejected or wrong role| A
+    R --> A
+    A -->|no more tools| E([END: answer])
+```
+
+More in [diagrams/README.md](diagrams/README.md).
 
 ## Topics and timings
 

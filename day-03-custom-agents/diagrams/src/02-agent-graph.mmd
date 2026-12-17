@@ -1,0 +1,17 @@
+flowchart TD
+    START[START] -->|"run starts"| agent["agent<br/>model plans the next step"]
+    agent -->|"model asks for a read tool:<br/>get_invoice, search_contracts, or compare_terms"| tools["tools<br/>read-only tool calls"]
+    tools -->|"read tool result is added to state"| agent
+    agent -->|"model asks for risky tool:<br/>create_exception_ticket"| approval{{"approval<br/>interrupt: run pauses"}}
+    approval -->|"Manager approves"| risky_tools["risky_tools<br/>approved write tool call"]
+    approval -->|"rejected or wrong role"| agent
+    risky_tools -->|"risky tool result is added to state"| agent
+    agent -->|"no more tools are needed"| END[END]
+    checkpointer[("SQLite checkpointer<br/>saved by thread_id")]
+    audit_log[("audit_log.jsonl<br/>audit log")]
+    agent -.->|"saves and restores state"| checkpointer
+    approval -.->|"keeps the paused run"| checkpointer
+    agent -.->|"model call row"| audit_log
+    tools -.->|"tool call rows"| audit_log
+    approval -.->|"decision row"| audit_log
+    risky_tools -.->|"write row"| audit_log

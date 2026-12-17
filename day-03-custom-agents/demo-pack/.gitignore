@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+audit_log.jsonl
+checkpoints.db*
+runs.json
+day3_graph.md
+service_checkpoints.db*

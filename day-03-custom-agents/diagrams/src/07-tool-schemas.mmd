@@ -1,0 +1,25 @@
+classDiagram
+    class GetInvoiceInput {
+        +str invoice_id
+    }
+    class SearchContractsInput {
+        +str vendor
+    }
+    class CompareTermsInput {
+        +str invoice_id
+        +str contract_id
+    }
+    class CreateTicketInput {
+        +str invoice_id
+        +str reason
+        +str severity
+    }
+    class JSONResult {
+        +bool ok
+        +str error
+        +str message
+    }
+    GetInvoiceInput ..> JSONResult : get_invoice
+    SearchContractsInput ..> JSONResult : search_contracts
+    CompareTermsInput ..> JSONResult : compare_terms
+    CreateTicketInput ..> JSONResult : create_exception_ticket (RISKY, needs manager)

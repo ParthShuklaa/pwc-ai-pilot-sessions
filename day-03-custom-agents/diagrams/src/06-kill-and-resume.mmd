@@ -1,0 +1,5 @@
+flowchart LR
+    A["start INV-1044"] --> B[get_invoice] --> C[search_contracts] --> D[compare_terms]
+    D -->|"process killed"| K[("checkpoint saved<br/>after every node")]
+    K -->|"resume, same thread_id"| N["next node only"]
+    N --> F["finish: no tool runs twice"]

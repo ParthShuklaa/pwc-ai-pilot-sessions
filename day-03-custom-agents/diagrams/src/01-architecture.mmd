@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph App["Your MERN app (owns the product)"]
+        R["React<br/>Ask page, Manager queue"] -->|"HTTPS + JWT"| X["Express<br/>login, RBAC, audit in MongoDB"]
+    end
+    X -->|"POST /runs<br/>user_id + role only"| S["Agent service (FastAPI)<br/>4 fixed endpoints"]
+    S -->|"SSE: step, paused, done"| X
+    subgraph Agent["Python agent"]
+        S --> G["LangGraph StateGraph"]
+        G --> T["Read tools<br/>get_invoice, search_contracts, compare_terms"]
+        G --> W["Write tool behind approval<br/>create_exception_ticket"]
+        G --> CP[("Checkpointer<br/>SQLite, by thread_id")]
+    end
+    G -->|"MODE=mock or MODE=live"| M["Model<br/>mock planner or Azure OpenAI"]

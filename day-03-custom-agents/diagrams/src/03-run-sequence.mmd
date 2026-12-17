@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor Asha as Asha (analyst)
+    participant React
+    participant Express as Express :4000
+    participant Agent as Agent service :8001
+    actor Meera as Meera (manager)
+    Asha->>React: Ask to check invoice INV-1043
+    React->>Express: POST /api/runs<br/>JWT and question
+    Express->>Agent: POST /runs<br/>question, user_id=asha, role=analyst
+    Note over Agent: JWT is not sent<br/>Agent receives only user_id and role
+    React->>Express: GET /api/runs/:id/stream
+    Express->>Agent: GET /runs/{id}/stream
+    Note over Agent: get_invoice, search_contracts,<br/>compare_terms run as read tools
+    Agent-->>Express: event: paused<br/>pending create_exception_ticket
+    Express-->>React: event: paused
+    React-->>Asha: Show approval request
+    Asha->>React: Approve as analyst
+    React->>Express: POST /api/runs/:id/approve
+    Note over Express: requireRole: analyst is not a manager
+    Express-->>React: 403 role 'analyst' cannot do this
+    Meera->>React: Approve as manager
+    React->>Express: POST /api/runs/:id/approve
+    Express->>Agent: POST /runs/{id}/approve<br/>decision, approver, role=manager
+    Note over Agent: role checked again,<br/>resume from checkpoint by thread_id
+    Agent->>Agent: Run create_exception_ticket
+    Agent-->>Express: event: done, ticket EXC-0001
+    Express-->>React: event: done
+    React-->>Meera: Show completed run and ticket id

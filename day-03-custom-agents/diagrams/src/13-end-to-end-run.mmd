@@ -1,0 +1,45 @@
+gantt
+    title End-to-end agent communication · invoice INV-1043 (illustrative timings)
+    dateFormat HH:mm:ss
+    axisFormat %M:%S
+
+    section React (Asha, analyst)
+    Ask "Check INV-1043"              :r1, 10:00:00, 1s
+    Open stream, show progress        :r2, after r1, 9s
+    Show approval request             :r3, after x3, 3s
+    Analyst clicks approve            :r4, after r3, 1s
+    Show 403                          :crit, r5, after x4, 1s
+
+    section React (Meera, manager)
+    Manager queue, review action      :m1, after r5, 20s
+    Manager approves                  :m2, after m1, 1s
+    Show done + ticket EXC-0001       :m3, after a9, 2s
+
+    section Express :4000
+    POST /api/runs, JWT + RBAC        :x1, after r1, 1s
+    Proxy GET /stream (SSE)           :x2, after x1, 8s
+    Forward event paused              :x3, after a6, 1s
+    requireRole analyst = 403         :crit, x4, after r4, 1s
+    requireRole manager OK            :x5, after m2, 1s
+    Forward event done                :x6, after a9, 1s
+
+    section Agent service :8001
+    POST /runs, start thread          :a1, after x1, 1s
+    agent node, plan step 1           :a2, after a1, 2s
+    tools get_invoice                 :a3, after a2, 1s
+    agent + search_contracts          :a4, after a3, 2s
+    agent + compare_terms             :a5, after a4, 2s
+    agent asks create_exception_ticket:a6, after a5, 1s
+    interrupt, run paused             :milestone, a7, after a6, 0s
+    Waiting for a manager             :active, aw, after a6, 27s
+    Role checked again, resume        :a8, after x5, 1s
+    risky_tools create ticket         :crit, a9, after a8, 2s
+
+    section Model (Azure OpenAI or mock)
+    Plan calls 1 to 4                 :o1, after a1, 8s
+    Final answer                      :o2, after a9, 1s
+
+    section Checkpoint + audit
+    Checkpoint after every node       :c1, after a1, 8s
+    Audit 403 denial                  :c2, after x4, 1s
+    Audit decision + write            :c3, after a8, 3s

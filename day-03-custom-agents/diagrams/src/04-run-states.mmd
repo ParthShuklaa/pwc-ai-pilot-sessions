@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> running: POST /runs
+    running --> running: read tool (get_invoice, search_contracts, compare_terms)
+    running --> waiting_approval: risky tool asked (create_exception_ticket)
+    waiting_approval --> waiting_approval: analyst approve, 403
+    waiting_approval --> approved: manager approves
+    waiting_approval --> rejected: manager rejects
+    approved --> running: risky_tools runs the write
+    rejected --> running: agent replans without the write
+    running --> killed: process stops
+    killed --> running: resume same thread_id
+    running --> done: no more tools
+    done --> [*]
